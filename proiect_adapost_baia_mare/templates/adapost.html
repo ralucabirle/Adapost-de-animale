@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ adapost.nume_adapost }} - Animale Disponibile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🐾 Rețea Adăposturi Baia Mare</a>
+        <div class="d-flex gap-2">
+            <a href="/" class="btn btn-outline-light btn-sm">← Înapoi la Acasă</a>
+            <a href="/asistent-ia" class="btn btn-warning btn-sm fw-bold text-dark">✨ Asistent IA Compatibilitate</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="bg-white p-4 rounded-3 shadow-sm mb-4 border-start border-primary border-5">
+        <h2 class="fw-bold text-primary mb-1">{{ adapost.nume_adapost }}</h2>
+        <p class="text-muted mb-0">📍 {{ adapost.adresa }}, {{ adapost.oras }} | 📞 {{ adapost.telefon }}</p>
+    </div>
+
+    <div class="row">
+        {% for a in animale %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="{{ a.imagine_url }}" class="card-img-top" alt="{{ a.nume }}" style="height: 230px; object-fit: cover;">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h4 class="card-title fw-bold mb-0">{{ a.nume }}</h4>
+                            {% if a.status == 'disponibil' %}
+                                <span class="badge bg-success">Disponibil</span>
+                            {% elif a.status == 'adoptat' %}
+                                <span class="badge bg-secondary">Adoptat ❤️</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ a.status }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="small text-muted mb-2">
+                            <strong>{{ a.specie|capitalize }}</strong> • {{ a.rasa }} • Talie {{ a.talie }} • {{ a.varsta_ani }} ani ({{ a.sex }})
+                        </p>
+                        <p class="card-text small">{{ a.descriere_temperament }}</p>
+                    </div>
+                    <div class="mt-3">
+                        {% if a.status == 'disponibil' %}
+                            <a href="/adopta/{{ a.id_animal }}" class="btn btn-danger w-100 fw-bold">❤️ Vreau să adopt</a>
+                        {% else %}
+                            <button class="btn btn-outline-secondary w-100" disabled>Indisponibil pentru adopție</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>

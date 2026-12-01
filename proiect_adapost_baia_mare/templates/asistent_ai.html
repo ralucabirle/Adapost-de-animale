@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Asistent IA Compatibilitate - Rețea Adăposturi Baia Mare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🐾 Rețea Adăposturi Baia Mare</a>
+        <a href="/" class="btn btn-outline-light btn-sm">← Înapoi la Acasă</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">✨ Asistent Inteligent de Potrivire & Adopție</h2>
+        <p class="text-muted">Alege metoda dorită pentru a descoperi animalul cel mai compatibil din adăposturile noastre.</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 border-primary">
+                <div class="card-header bg-primary text-white fw-bold">🤖 Metoda 1: Compatibilitate după Preferințe</div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="mod_ia" value="preferinte">
+                        <div class="mb-2">
+                            <label class="form-label small">Selectează Adoptator:</label>
+                            <select name="id_adoptator" class="form-select form-select-sm">
+                                {% for adp in adoptatori %}
+                                <option value="{{ adp.id_adoptator }}">{{ adp.nume }} {{ adp.prenume }} ({{ adp.cnp }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col">
+                                <label class="form-label small">Specie:</label>
+                                <select name="specie" class="form-select form-select-sm">
+                                    <option value="caine">Câine</option>
+                                    <option value="pisica">Pisică</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label class="form-label small">Talie:</label>
+                                <select name="talie" class="form-select form-select-sm">
+                                    <option value="mica">Mică</option>
+                                    <option value="medie">Medie</option>
+                                    <option value="mare">Mare</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label class="form-label small">Sex:</label>
+                                <select name="sex" class="form-select form-select-sm">
+                                    <option value="M">Mascul (M)</option>
+                                    <option value="F">Femelă (F)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col"><label class="form-label small">Rasă (opțional):</label><input type="text" name="rasa" class="form-control form-control-sm" placeholder="ex: Ciobanesc, Bichon"></div>
+                            <div class="col"><label class="form-label small">Vârstă dorită (ani):</label><input type="number" name="varsta_max" value="2" min="0" class="form-control form-control-sm"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Calculează Compatibilitatea</button>
+                    </form>
+
+                    {% if rezultate_pref %}
+                    <hr>
+                    <h6 class="text-success fw-bold">Top 3 Recomandări:</h6>
+                    {% for r in rezultate_pref %}
+                    <div class="border rounded p-2 mb-2 bg-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ r.nume }}</strong> ({{ r.specie }}, {{ r.rasa }}, {{ r.talie }}) — <small class="text-muted">{{ r.nume_adapost }}</small><br>
+                            <a href="/adopta/{{ r.id_animal }}" class="btn btn-danger btn-sm mt-1">❤️ Vreau să adopt</a>
+                        </div>
+                        <span class="badge bg-success fs-6">{{ r.scor }}%</span>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 border-warning">
+                <div class="card-header bg-warning text-dark fw-bold">🧠 Metoda 2: Recomandare după Stil de Viață (NLP)</div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="mod_ia" value="nlp">
+                        <div class="mb-2">
+                            <label class="form-label small">Selectează Adoptator:</label>
+                            <select name="id_adoptator" class="form-select form-select-sm">
+                                {% for adp in adoptatori %}
+                                <option value="{{ adp.id_adoptator }}">{{ adp.nume }} {{ adp.prenume }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Descrie-te pe scurt și spune ce animal îți dorești:</label>
+                            <textarea name="descriere_client" rows="4" class="form-control form-control-sm" required
+                                      placeholder="Ex: Stau la apartament, lucrez de acasa si vreau o pisica linistita si afectuoasa."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-warning text-dark w-100 fw-bold">Analizează Descrierea cu IA</button>
+                    </form>
+
+                    {% if rezultate_nlp %}
+                    <hr>
+                    <h6 class="text-primary fw-bold">Top 3 Potriviri după Descriere:</h6>
+                    {% for r in rezultate_nlp %}
+                    <div class="border rounded p-2 mb-2 bg-white">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ r.nume }} ({{ r.specie }} — {{ r.nume_adapost }})</strong>
+                            <span class="badge bg-primary fs-6">{{ r.scor }}%</span>
+                        </div>
+                        <small class="text-muted d-block my-1">{{ r.descriere_temperament }}</small>
+                        <a href="/adopta/{{ r.id_animal }}" class="btn btn-danger btn-sm">❤️ Vreau să adopt</a>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

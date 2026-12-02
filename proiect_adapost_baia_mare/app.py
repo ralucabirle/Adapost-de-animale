@@ -5,7 +5,8 @@ from datetime import date
 import random
 from ai_engine import recomanda_dupa_preferinte, recomanda_dupa_descriere
 
-app = Flask(__name__)
+import os
+app = Flask(__name__, template_folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates"))
 app.secret_key = "cheie_secreta_adapost_baia_mare"
 
 DB_CONFIG = {
@@ -20,7 +21,7 @@ def get_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
 
-# 1. PAGINA PRINCIPALA (Prezentare adaposturi + Administrare CRUD)
+# 1. PAGINA PRINCIPALA (Doar prezentarea adaposturilor + buton IA)
 @app.route("/")
 def index():
     conn = get_connection()
@@ -36,6 +37,17 @@ def index():
         GROUP BY ad.id_adapost
     """)
     adaposturi = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+    return render_template("index.html", adaposturi=adaposturi)
+
+
+# 2. PAGINA SEPARATA DE ADMINISTRARE BAZA DE DATE (CRUD)
+@app.route("/administrare")
+def administrare():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
 
     cursor.execute("""
         SELECT a.*, s.denumire AS sector, ad.nume_adapost
@@ -54,10 +66,10 @@ def index():
 
     cursor.close()
     conn.close()
-    return render_template("index.html", adaposturi=adaposturi, animale=animale, sectoare=sectoare)
+    return render_template("administrare.html", animale=animale, sectoare=sectoare)
 
 
-# 2. PAGINA DEDICATA FIECARUI ADAPOST (Carduri cu poze + buton Vreau sa adopt)
+# 3. PAGINA DEDICATA FIECARUI ADAPOST
 @app.route("/adapost/<int:id_adapost>")
 def pagina_adapost(id_adapost):
     conn = get_connection()
@@ -80,7 +92,7 @@ def pagina_adapost(id_adapost):
     return render_template("adapost.html", adapost=adapost, animale=animale)
 
 
-# 3. PAGINA FORMULAR ADOPTIE ("Vreau sa adopt")
+# 4. PAGINA FORMULAR ADOPTIE ("Vreau sa adopt")
 @app.route("/adopta/<int:id_animal>", methods=["GET", "POST"])
 def adopta_animal(id_animal):
     conn = get_connection()
@@ -135,18 +147,37 @@ def adopta_animal(id_animal):
     return render_template("adopta.html", animal=animal)
 
 
-# 4. PAGINA DEDICATA ASISTENTULUI IA
+# 5. PAGINA DEDICATA ASISTENTULUI IA (cu inregistrare adoptator nou pe loc)
 @app.route("/asistent-ia", methods=["GET", "POST"])
 def asistent_ia():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT id_adoptator, nume, prenume, cnp FROM adoptatori")
-    adoptatori = cursor.fetchall()
 
     rezultate_pref = None
     rezultate_nlp = None
+    nume_curent = ""
 
     if request.method == "POST":
+        nume = request.form["nume"].strip()
+        prenume = request.form["prenume"].strip()
+        cnp = request.form["cnp"].strip()
+        telefon = request.form["telefon"].strip()
+        adresa = request.form["adresa"].strip() or "Baia Mare"
+        nume_curent = f"{prenume} {nume}"
+
+        # Verificam daca adoptatorul exista deja dupa CNP; daca nu, il inscriem acum in BD
+        cursor.execute("SELECT id_adoptator FROM adoptatori WHERE cnp = %s", (cnp,))
+        existent = cursor.fetchone()
+        if existent:
+            id_adoptator = existent["id_adoptator"]
+        else:
+            cursor.execute("""
+                INSERT INTO adoptatori (nume, prenume, cnp, telefon, adresa)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (nume, prenume, cnp, telefon, adresa))
+            conn.commit()
+            id_adoptator = cursor.lastrowid
+
         df_animale = pd.read_sql("""
             SELECT a.*, s.denumire AS sector, ad.nume_adapost, ad.id_adapost
             FROM animale a
@@ -156,7 +187,6 @@ def asistent_ia():
         """, conn)
 
         mod_ia = request.form.get("mod_ia")
-        id_adoptator = int(request.form["id_adoptator"])
 
         if mod_ia == "preferinte":
             preferinte = {
@@ -187,10 +217,14 @@ def asistent_ia():
 
     cursor.close()
     conn.close()
-    return render_template("asistent_ia.html", adoptatori=adoptatori, rezultate_pref=rezultate_pref, rezultate_nlp=rezultate_nlp)
+    return render_template(
+        "asistent_ia.html",
+        rezultate_pref=rezultate_pref,
+        rezultate_nlp=rezultate_nlp,
+        nume_curent=nume_curent,
+    )
 
-
-# --- OPERATII CRUD PENTRU ANIMALE ---
+# --- OPERATII CRUD PENTRU ANIMALE (redirectioneaza catre /administrare) ---
 @app.route("/adauga_animal", methods=["POST"])
 def adauga_animal():
     conn = get_connection()
@@ -229,7 +263,7 @@ def adauga_animal():
     finally:
         cursor.close()
         conn.close()
-    return redirect(url_for("index"))
+    return redirect(url_for("administrare"))
 
 
 @app.route("/actualizeaza_status/<int:id_animal>", methods=["POST"])
@@ -241,7 +275,7 @@ def actualizeaza_status(id_animal):
     cursor.close()
     conn.close()
     flash("Statusul animalului a fost actualizat!", "info")
-    return redirect(url_for("index"))
+    return redirect(url_for("administrare"))
 
 
 @app.route("/sterge_animal/<int:id_animal>", methods=["POST"])
@@ -257,7 +291,7 @@ def sterge_animal(id_animal):
     finally:
         cursor.close()
         conn.close()
-    return redirect(url_for("index"))
+    return redirect(url_for("administrare"))
 
 
 if __name__ == "__main__":

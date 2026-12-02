@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrare Bază de Date — Rețea Adăposturi Baia Mare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-warm shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🐾 Rețea Adăposturi Baia Mare — Administrare</a>
+        <a href="/" class="btn btn-outline-warm btn-sm">← Înapoi la Pagina Principală</a>
+    </div>
+</nav>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+                <div class="alert alert-{{ cat }} rounded-4 alert-dismissible fade show">{{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card-static p-4 mb-4">
+        <h5 class="fw-bold text-sage mb-3">➕ Înregistrare Animal Nou (CRUD — Create)</h5>
+        <form action="/adauga_animal" method="POST" class="row g-2">
+            <div class="col-md-2"><input type="text" name="nume" class="form-control form-control-sm" placeholder="Nume animal" required></div>
+            <div class="col-md-2">
+                <select name="specie" class="form-select form-select-sm">
+                    <option value="caine">Câine</option>
+                    <option value="pisica">Pisică</option>
+                </select>
+            </div>
+            <div class="col-md-2"><input type="text" name="rasa" class="form-control form-control-sm" placeholder="Rasă (ex: Metis)"></div>
+            <div class="col-md-2">
+                <select name="talie" class="form-select form-select-sm">
+                    <option value="mica">Talie Mică</option>
+                    <option value="medie" selected>Talie Medie</option>
+                    <option value="mare">Talie Mare</option>
+                </select>
+            </div>
+            <div class="col-md-1"><input type="number" name="varsta_ani" value="1" min="0" class="form-control form-control-sm"></div>
+            <div class="col-md-1">
+                <select name="sex" class="form-select form-select-sm">
+                    <option value="M">M</option>
+                    <option value="F">F</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="id_sector" class="form-select form-select-sm">
+                    {% for s in sectoare %}
+                    <option value="{{ s.id_sector }}">{{ s.nume_adapost }} - {{ s.denumire }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3"><input type="text" name="numar_microcip" class="form-control form-control-sm" placeholder="Nr. Microcip"></div>
+            <div class="col-md-4"><input type="text" name="descriere_temperament" class="form-control form-control-sm" placeholder="Descriere temperament (pentru IA)"></div>
+            <div class="col-md-3"><input type="text" name="imagine_url" class="form-control form-control-sm" placeholder="Link poză (opțional)"></div>
+            <div class="col-md-1 form-check d-flex align-items-center ps-4">
+                <input type="checkbox" name="sterilizat" class="form-check-input me-1" id="steril">
+                <label class="form-check-label small" for="steril">Steril.</label>
+            </div>
+            <div class="col-md-1"><button type="submit" class="btn btn-sage btn-sm w-100">Salvează</button></div>
+        </form>
+    </div>
+
+    <div class="card-static p-4 mb-5">
+        <h5 class="fw-bold mb-3">📋 Evidență și Administrare Animale (CRUD — Read, Update, Delete)</h5>
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+                <thead>
+                    <tr class="text-warm-muted">
+                        <th>ID</th><th>Nume</th><th>Specie / Rasă</th><th>Talie</th><th>Adăpost</th><th>Status</th><th>Șterge</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in animale %}
+                    <tr>
+                        <td>{{ a.id_animal }}</td>
+                        <td class="fw-bold">{{ a.nume }}</td>
+                        <td>{{ a.specie }} ({{ a.rasa }})</td>
+                        <td>{{ a.talie }}</td>
+                        <td>{{ a.nume_adapost }}</td>
+                        <td>
+                            <form action="/actualizeaza_status/{{ a.id_animal }}" method="POST" class="d-flex gap-1" style="max-width: 190px;">
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="disponibil" {% if a.status=='disponibil' %}selected{% endif %}>disponibil</option>
+                                    <option value="adoptat" {% if a.status=='adoptat' %}selected{% endif %}>adoptat</option>
+                                    <option value="tratament" {% if a.status=='tratament' %}selected{% endif %}>tratament</option>
+                                    <option value="carantina" {% if a.status=='carantina' %}selected{% endif %}>carantina</option>
+                                </select>
+                                <button class="btn btn-outline-warm btn-sm">OK</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="/sterge_animal/{{ a.id_animal }}" method="POST">
+                                <button class="btn btn-outline-danger btn-sm rounded-3">🗑️</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

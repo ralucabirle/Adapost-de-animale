@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg-cream: #FAF6F0;
+    --bg-card: #FFFFFF;
+    --bg-soft: #F3ECE1;
+    --text-espresso: #3D2E27;
+    --text-muted-warm: #7A6A62;
+    --terracotta: #C86D51;
+    --terracotta-hover: #B2593E;
+    --sage: #5C8374;
+    --sage-soft: #E6EFEA;
+    --honey: #DDA15E;
+    --honey-soft: #FDF3E7;
+    --border-warm: #E8DFD5;
+}
+
+body {
+    background-color: var(--bg-cream);
+    color: var(--text-espresso);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Lora', serif;
+    color: var(--text-espresso);
+}
+
+/* Bara de navigare calda */
+.navbar-warm {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--border-warm);
+    padding: 0.9rem 0;
+}
+
+.navbar-warm .navbar-brand {
+    color: var(--terracotta) !important;
+    font-size: 1.35rem;
+    letter-spacing: -0.3px;
+}
+
+/* Carduri fine si rotunjite */
+.card-warm {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(61, 46, 39, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.card-warm:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(61, 46, 39, 0.09);
+}
+
+.card-static {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-warm);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(61, 46, 39, 0.04);
+}
+
+/* Hero Banner cald */
+.hero-warm {
+    background: linear-gradient(135deg, #FFFDF9 0%, #F5EBE0 100%);
+    border: 1px solid var(--border-warm);
+    border-radius: 22px;
+    padding: 2.8rem;
+    box-shadow: 0 10px 30px rgba(200, 109, 81, 0.07);
+}
+
+/* Butoane rafinate */
+.btn-terracotta {
+    background-color: var(--terracotta);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 0.6rem 1.3rem;
+    transition: all 0.2s ease;
+}
+
+.btn-terracotta:hover {
+    background-color: var(--terracotta-hover);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.btn-honey {
+    background-color: var(--honey);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 0.6rem 1.3rem;
+    transition: all 0.2s ease;
+}
+
+.btn-honey:hover {
+    background-color: #C98D49;
+    color: #FFFFFF;
+}
+
+.btn-sage {
+    background-color: var(--sage);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.btn-sage:hover {
+    background-color: #4A6D60;
+    color: #FFFFFF;
+}
+
+.btn-outline-warm {
+    border: 1.5px solid var(--border-warm);
+    color: var(--text-espresso);
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.btn-outline-warm:hover {
+    background-color: var(--bg-soft);
+    color: var(--terracotta);
+    border-color: var(--terracotta);
+}
+
+/* Etichete (Badges) */
+.badge-sage {
+    background-color: var(--sage-soft);
+    color: var(--sage);
+    font-weight: 600;
+    padding: 0.45em 0.85em;
+    border-radius: 20px;
+}
+
+.badge-honey {
+    background-color: var(--honey-soft);
+    color: #B0722C;
+    font-weight: 600;
+    padding: 0.45em 0.85em;
+    border-radius: 20px;
+}
+
+.badge-adopted {
+    background-color: #EFEAE4;
+    color: var(--text-muted-warm);
+    font-weight: 600;
+    padding: 0.45em 0.85em;
+    border-radius: 20px;
+}
+
+/* Formulare calde */
+.form-control, .form-select {
+    border: 1.5px solid var(--border-warm);
+    border-radius: 10px;
+    background-color: #FFFEFC;
+    color: var(--text-espresso);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 0.2rem rgba(200, 109, 81, 0.15);
+}
+
+.text-terracotta { color: var(--terracotta); }
+.text-sage { color: var(--sage); }
+.text-warm-muted { color: var(--text-muted-warm); }

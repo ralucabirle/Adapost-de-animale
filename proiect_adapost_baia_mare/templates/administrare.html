@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>Administrare Bază de Date — Rețea Adăposturi Baia Mare</title>
+    <title>Panou Administrare — Rețea Adăposturi Baia Mare</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
 </head>
@@ -10,7 +10,11 @@
 <nav class="navbar navbar-warm shadow-sm mb-4">
     <div class="container">
         <a class="navbar-brand fw-bold" href="/">🐾 Rețea Adăposturi Baia Mare — Administrare</a>
-        <a href="/" class="btn btn-outline-warm btn-sm">← Înapoi la Pagina Principală</a>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge-sage d-none d-md-inline">👤 {{ session.get('admin_name') }}</span>
+            <a href="/" class="btn btn-outline-warm btn-sm">🌐 Vezi Site Public</a>
+            <a href="/logout" class="btn btn-terracotta btn-sm">Deconectare</a>
+        </div>
     </div>
 </nav>
 
@@ -25,86 +29,320 @@
         {% endif %}
     {% endwith %}
 
-    <div class="card-static p-4 mb-4">
-        <h5 class="fw-bold text-sage mb-3">➕ Înregistrare Animal Nou (CRUD — Create)</h5>
-        <form action="/adauga_animal" method="POST" class="row g-2">
-            <div class="col-md-2"><input type="text" name="nume" class="form-control form-control-sm" placeholder="Nume animal" required></div>
-            <div class="col-md-2">
-                <select name="specie" class="form-select form-select-sm">
-                    <option value="caine">Câine</option>
-                    <option value="pisica">Pisică</option>
-                </select>
-            </div>
-            <div class="col-md-2"><input type="text" name="rasa" class="form-control form-control-sm" placeholder="Rasă (ex: Metis)"></div>
-            <div class="col-md-2">
-                <select name="talie" class="form-select form-select-sm">
-                    <option value="mica">Talie Mică</option>
-                    <option value="medie" selected>Talie Medie</option>
-                    <option value="mare">Talie Mare</option>
-                </select>
-            </div>
-            <div class="col-md-1"><input type="number" name="varsta_ani" value="1" min="0" class="form-control form-control-sm"></div>
-            <div class="col-md-1">
-                <select name="sex" class="form-select form-select-sm">
-                    <option value="M">M</option>
-                    <option value="F">F</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <select name="id_sector" class="form-select form-select-sm">
-                    {% for s in sectoare %}
-                    <option value="{{ s.id_sector }}">{{ s.nume_adapost }} - {{ s.denumire }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-3"><input type="text" name="numar_microcip" class="form-control form-control-sm" placeholder="Nr. Microcip"></div>
-            <div class="col-md-4"><input type="text" name="descriere_temperament" class="form-control form-control-sm" placeholder="Descriere temperament (pentru IA)"></div>
-            <div class="col-md-3"><input type="text" name="imagine_url" class="form-control form-control-sm" placeholder="Link poză (opțional)"></div>
-            <div class="col-md-1 form-check d-flex align-items-center ps-4">
-                <input type="checkbox" name="sterilizat" class="form-check-input me-1" id="steril">
-                <label class="form-check-label small" for="steril">Steril.</label>
-            </div>
-            <div class="col-md-1"><button type="submit" class="btn btn-sage btn-sm w-100">Salvează</button></div>
-        </form>
-    </div>
+    <!-- MENIU TAB-URI PENTRU MODULELE BAZEI DE DATE -->
+    <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
+        <li class="nav-item">
+            <button class="btn btn-outline-warm active" data-bs-toggle="tab" data-bs-target="#tab-animale" type="button">🐕 Gestiune Animale ({{ animale|length }})</button>
+        </li>
+        <li class="nav-item">
+            <button class="btn btn-outline-warm" data-bs-toggle="tab" data-bs-target="#tab-medical" type="button">🩺 Cabinet Veterinar & Vaccinuri</button>
+        </li>
+        <li class="nav-item">
+            <button class="btn btn-outline-warm" data-bs-toggle="tab" data-bs-target="#tab-stocuri" type="button">📦 Stocuri Hrană & Medicamente</button>
+        </li>
+        <li class="nav-item">
+            <button class="btn btn-outline-warm" data-bs-toggle="tab" data-bs-target="#tab-adoptii" type="button">📄 Contracte Adopție ({{ adoptii|length }})</button>
+        </li>
+    </ul>
 
-    <div class="card-static p-4 mb-5">
-        <h5 class="fw-bold mb-3">📋 Evidență și Administrare Animale (CRUD — Read, Update, Delete)</h5>
-        <div class="table-responsive">
-            <table class="table table-hover table-sm align-middle mb-0">
-                <thead>
-                    <tr class="text-warm-muted">
-                        <th>ID</th><th>Nume</th><th>Specie / Rasă</th><th>Talie</th><th>Adăpost</th><th>Status</th><th>Șterge</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for a in animale %}
-                    <tr>
-                        <td>{{ a.id_animal }}</td>
-                        <td class="fw-bold">{{ a.nume }}</td>
-                        <td>{{ a.specie }} ({{ a.rasa }})</td>
-                        <td>{{ a.talie }}</td>
-                        <td>{{ a.nume_adapost }}</td>
-                        <td>
-                            <form action="/actualizeaza_status/{{ a.id_animal }}" method="POST" class="d-flex gap-1" style="max-width: 190px;">
-                                <select name="status" class="form-select form-select-sm">
-                                    <option value="disponibil" {% if a.status=='disponibil' %}selected{% endif %}>disponibil</option>
-                                    <option value="adoptat" {% if a.status=='adoptat' %}selected{% endif %}>adoptat</option>
-                                    <option value="tratament" {% if a.status=='tratament' %}selected{% endif %}>tratament</option>
-                                    <option value="carantina" {% if a.status=='carantina' %}selected{% endif %}>carantina</option>
+    <div class="tab-content">
+        <!-- TAB 1: ANIMALE (CRUD) -->
+        <div class="tab-pane fade show active" id="tab-animale">
+            <div class="card-static p-4 mb-4">
+                <h5 class="fw-bold text-sage mb-3">➕ Înregistrare Animal Nou</h5>
+                <form action="/adauga_animal" method="POST" class="row g-2">
+                    <div class="col-md-2"><input type="text" name="nume" class="form-control form-control-sm" placeholder="Nume animal" required></div>
+                    <div class="col-md-2">
+                        <select name="specie" class="form-select form-select-sm">
+                            <option value="caine">Câine</option>
+                            <option value="pisica">Pisică</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2"><input type="text" name="rasa" class="form-control form-control-sm" placeholder="Rasă (ex: Metis)"></div>
+                    <div class="col-md-2">
+                        <select name="talie" class="form-select form-select-sm">
+                            <option value="mica">Talie Mică</option>
+                            <option value="medie" selected>Talie Medie</option>
+                            <option value="mare">Talie Mare</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1"><input type="number" name="varsta_ani" value="1" min="0" class="form-control form-control-sm"></div>
+                    <div class="col-md-1">
+                        <select name="sex" class="form-select form-select-sm">
+                            <option value="M">M</option>
+                            <option value="F">F</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="id_sector" class="form-select form-select-sm">
+                            {% for s in sectoare %}
+                            <option value="{{ s.id_sector }}">{{ s.nume_adapost }} - {{ s.denumire }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3"><input type="text" name="numar_microcip" class="form-control form-control-sm" placeholder="Nr. Microcip"></div>
+                    <div class="col-md-4"><input type="text" name="descriere_temperament" class="form-control form-control-sm" placeholder="Descriere temperament (pentru IA)"></div>
+                    <div class="col-md-3"><input type="text" name="imagine_url" class="form-control form-control-sm" placeholder="Link poză (opțional)"></div>
+                    <div class="col-md-1 form-check d-flex align-items-center ps-4">
+                        <input type="checkbox" name="sterilizat" class="form-check-input me-1" id="steril">
+                        <label class="form-check-label small" for="steril">Steril.</label>
+                    </div>
+                    <div class="col-md-1"><button type="submit" class="btn btn-sage btn-sm w-100">Salvează</button></div>
+                </form>
+            </div>
+
+            <div class="card-static p-4 mb-5">
+                <h5 class="fw-bold mb-3">📋 Evidență Animale în Rețea</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="text-warm-muted">
+                                <th>ID</th><th>Nume</th><th>Specie / Rasă</th><th>Talie</th><th>Adăpost / Sector</th><th>Status</th><th>Șterge</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in animale %}
+                            <tr>
+                                <td>{{ a.id_animal }}</td>
+                                <td class="fw-bold">{{ a.nume }}</td>
+                                <td>{{ a.specie }} ({{ a.rasa }})</td>
+                                <td>{{ a.talie }}</td>
+                                <td>{{ a.nume_adapost }} — <small class="text-warm-muted">{{ a.sector }}</small></td>
+                                <td>
+                                    <form action="/actualizeaza_status/{{ a.id_animal }}" method="POST" class="d-flex gap-1" style="max-width: 190px;">
+                                        <select name="status" class="form-select form-select-sm">
+                                            <option value="disponibil" {% if a.status=='disponibil' %}selected{% endif %}>disponibil</option>
+                                            <option value="adoptat" {% if a.status=='adoptat' %}selected{% endif %}>adoptat</option>
+                                            <option value="tratament" {% if a.status=='tratament' %}selected{% endif %}>tratament</option>
+                                            <option value="carantina" {% if a.status=='carantina' %}selected{% endif %}>carantina</option>
+                                        </select>
+                                        <button class="btn btn-outline-warm btn-sm">OK</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form action="/sterge_animal/{{ a.id_animal }}" method="POST">
+                                        <button class="btn btn-outline-danger btn-sm rounded-3">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CABINET VETERINAR (TRATAMENTE & VACCINARI) -->
+        <div class="tab-pane fade" id="tab-medical">
+            <div class="row">
+                <!-- Formular Fisa Medicala -->
+                <div class="col-md-6 mb-4">
+                    <div class="card-static p-4 h-100">
+                        <h5 class="fw-bold text-terracotta mb-3">🩺 Adaugă Consultație / Tratament</h5>
+                        <form action="/adauga_fisa_medicala" method="POST">
+                            <div class="row g-2 mb-2">
+                                <div class="col">
+                                    <label class="form-label small">Animal:</label>
+                                    <select name="id_animal" class="form-select form-select-sm" required>
+                                        {% for a in animale %}
+                                        <option value="{{ a.id_animal }}">{{ a.nume }} ({{ a.specie }} - {{ a.nume_adapost }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label class="form-label small">Medic Veterinar:</label>
+                                    <select name="id_angajat" class="form-select form-select-sm" required>
+                                        {% for v in veterinari %}
+                                        <option value="{{ v.id_angajat }}">Dr. {{ v.nume }} {{ v.prenume }} ({{ v.nume_adapost }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" name="diagnostic" class="form-control form-control-sm" placeholder="Diagnostic (ex: Otită externă, Control post-operator)" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="text" name="tratament" class="form-control form-control-sm" placeholder="Tratament prescris" required>
+                            </div>
+                            <div class="row g-2 mb-3 align-items-center">
+                                <div class="col-5">
+                                    <input type="number" step="0.01" name="cost_estimat" class="form-control form-control-sm" placeholder="Cost (RON)" value="0">
+                                </div>
+                                <div class="col-7 form-check ps-4">
+                                    <input type="checkbox" name="pune_in_tratament" class="form-check-input" id="inTrat">
+                                    <label class="form-check-label small" for="inTrat">Setează status „tratament”</label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-terracotta btn-sm w-100">Salvează Fișa Medicală</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Formular Vaccinare -->
+                <div class="col-md-6 mb-4">
+                    <div class="card-static p-4 h-100">
+                        <h5 class="fw-bold text-sage mb-3">💉 Înregistrează Vaccinare</h5>
+                        <form action="/adauga_vaccin" method="POST">
+                            <div class="mb-2">
+                                <label class="form-label small">Animal:</label>
+                                <select name="id_animal" class="form-select form-select-sm" required>
+                                    {% for a in animale %}
+                                    <option value="{{ a.id_animal }}">{{ a.nume }} ({{ a.specie }} - {{ a.nume_adapost }})</option>
+                                    {% endfor %}
                                 </select>
-                                <button class="btn btn-outline-warm btn-sm">OK</button>
-                            </form>
-                        </td>
-                        <td>
-                            <form action="/sterge_animal/{{ a.id_animal }}" method="POST">
-                                <button class="btn btn-outline-danger btn-sm rounded-3">🗑️</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small">Tip Vaccin:</label>
+                                <input type="text" name="nume_vaccin" class="form-control form-control-sm" placeholder="ex: Polivalent + Antirabic / Trivalent Pisici" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Data Rapel (opțional):</label>
+                                <input type="date" name="data_rapel" class="form-control form-control-sm">
+                            </div>
+                            <button type="submit" class="btn btn-sage btn-sm w-100">Salvează Vaccinarea</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabele Istoric Medical & Vaccinari -->
+            <div class="row">
+                <div class="col-md-7 mb-4">
+                    <div class="card-static p-4">
+                        <h6 class="fw-bold mb-3">📋 Istoric Fișe Medicale</h6>
+                        <table class="table table-sm table-hover small">
+                            <thead><tr><th>Data</th><th>Animal</th><th>Medic</th><th>Diagnostic & Tratament</th><th>Cost</th></tr></thead>
+                            <tbody>
+                                {% for f in fise_medicale %}
+                                <tr>
+                                    <td>{{ f.data_consultatie }}</td>
+                                    <td class="fw-bold">{{ f.nume_animal }}</td>
+                                    <td>Dr. {{ f.medic }}</td>
+                                    <td><strong>{{ f.diagnostic }}</strong>: {{ f.tratament }}</td>
+                                    <td>{{ f.cost_estimat }} RON</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-5 mb-4">
+                    <div class="card-static p-4">
+                        <h6 class="fw-bold mb-3">💉 Evidență Vaccinări</h6>
+                        <table class="table table-sm table-hover small">
+                            <thead><tr><th>Animal</th><th>Vaccin</th><th>Data</th><th>Rapel</th></tr></thead>
+                            <tbody>
+                                {% for v in vaccinari %}
+                                <tr>
+                                    <td class="fw-bold">{{ v.nume_animal }}</td>
+                                    <td>{{ v.nume_vaccin }}</td>
+                                    <td>{{ v.data_administrare }}</td>
+                                    <td>{{ v.data_rapel or '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: STOCURI HRANA & MEDICAMENTE -->
+        <div class="tab-pane fade" id="tab-stocuri">
+            <div class="card-static p-4 mb-4">
+                <h5 class="fw-bold text-sage mb-3">➕ Adaugă Produs Nou în Magazie</h5>
+                <form action="/adauga_produs_stoc" method="POST" class="row g-2">
+                    <div class="col-md-3">
+                        <select name="id_adapost" class="form-select form-select-sm">
+                            {% for ad in adaposturi %}
+                            <option value="{{ ad.id_adapost }}">{{ ad.nume_adapost }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3"><input type="text" name="denumire_produs" class="form-control form-control-sm" placeholder="Denumire (ex: Hrană uscată)" required></div>
+                    <div class="col-md-2">
+                        <select name="categorie" class="form-select form-select-sm">
+                            <option value="hrana_caini">Hrană Câini</option>
+                            <option value="hrana_pisici">Hrană Pisici</option>
+                            <option value="hrana_junior">Hrană Junior</option>
+                            <option value="medicamente">Medicamente</option>
+                            <option value="accesorii">Accesorii</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1"><input type="number" step="0.5" name="cantitate" class="form-control form-control-sm" placeholder="Cant." required></div>
+                    <div class="col-md-1"><input type="text" name="unitate_masura" class="form-control form-control-sm" value="kg" required></div>
+                    <div class="col-md-1"><input type="number" step="1" name="prag_minim" class="form-control form-control-sm" value="20" title="Prag alertă"></div>
+                    <div class="col-md-1"><button type="submit" class="btn btn-sage btn-sm w-100">Adaugă</button></div>
+                </form>
+            </div>
+
+            <div class="card-static p-4 mb-5">
+                <h5 class="fw-bold mb-3">📦 Stocuri Curente pe Centre (Intrare / Consum)</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle">
+                        <thead>
+                            <tr class="text-warm-muted">
+                                <th>Centru</th><th>Produs</th><th>Categorie</th><th>Stoc Curent</th><th>Status</th><th>Actualizează Cantitate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for st in stocuri %}
+                            <tr>
+                                <td class="fw-semibold">{{ st.nume_adapost }}</td>
+                                <td>{{ st.denumire_produs }}</td>
+                                <td><small class="text-warm-muted">{{ st.categorie }}</small></td>
+                                <td class="fw-bold">{{ st.cantitate }} {{ st.unitate_masura }}</td>
+                                <td>
+                                    {% if st.cantitate <= st.prag_minim %}
+                                        <span class="badge bg-danger">Stoc critic!</span>
+                                    {% else %}
+                                        <span class="badge-sage">Optim</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form action="/actualizeaza_stoc/{{ st.id_stoc }}" method="POST" class="d-flex gap-1" style="max-width: 260px;">
+                                        <select name="operatie" class="form-select form-select-sm">
+                                            <option value="adauga">+ Intrare</option>
+                                            <option value="scade">- Consum</option>
+                                        </select>
+                                        <input type="number" step="0.5" min="0.5" name="cantitate_modificare" class="form-control form-control-sm" placeholder="Cant." required>
+                                        <button class="btn btn-outline-warm btn-sm">OK</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CONTRACTE DE ADOPTIE -->
+        <div class="tab-pane fade" id="tab-adoptii">
+            <div class="card-static p-4 mb-5">
+                <h5 class="fw-bold text-terracotta mb-3">📄 Registru Contracte de Adopție (JOIN 4 Tabele)</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm align-middle">
+                        <thead>
+                            <tr class="text-warm-muted">
+                                <th>Nr. Contract</th><th>Data</th><th>Animal</th><th>Centru</th><th>Adoptator</th><th>Telefon</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for adp in adoptii %}
+                            <tr>
+                                <td class="fw-bold text-terracotta">{{ adp.numar_contract }}</td>
+                                <td>{{ adp.data_adoptie }}</td>
+                                <td class="fw-bold">{{ adp.nume_animal }} ({{ adp.specie }})</td>
+                                <td>{{ adp.nume_adapost }}</td>
+                                <td>{{ adp.nume_adoptator }}</td>
+                                <td>{{ adp.telefon }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>

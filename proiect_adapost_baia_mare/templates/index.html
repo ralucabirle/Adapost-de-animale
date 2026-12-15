@@ -16,7 +16,12 @@
             <a href="/adapost/{{ ad.id_adapost }}" class="btn btn-outline-warm btn-sm">{{ ad.nume_adapost }}</a>
             {% endfor %}
             <a href="/asistent-ia" class="btn btn-honey btn-sm">✨ Asistent IA</a>
-            <a href="/administrare" class="btn btn-outline-warm btn-sm">⚙️ Administrare</a>
+            {% if session.get('is_admin') %}
+                <a href="/administrare" class="btn btn-sage btn-sm">⚙️ Panou Admin</a>
+                <a href="/logout" class="btn btn-outline-warm btn-sm">Ieșire</a>
+            {% else %}
+                <a href="/login" class="btn btn-outline-warm btn-sm">🔐 Conectare Admin</a>
+            {% endif %}
         </div>
     </div>
 </nav>
